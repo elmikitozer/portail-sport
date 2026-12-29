@@ -1,9 +1,13 @@
 // Une seule façon de modifier les données, utilisée par le navigateur (tout de suite) et par le serveur (pour de bon).
 // Chaque opération peut être rejouée sans effet de bord : le téléphone garde en file celles qui ne sont pas parties.
-export const VIDE = { v: 1, jours: {}, cible: { kcal: 2600, prot: 125, fib: 30, glu: 300, lip: 85, eau: 200, eauSport: 350, gourde: 50 }, seances: [], fait: {}, kg: {}, notes: {}, savoir: '', eau: {}, sport: {}, pris: {}, reperes: {}, frigo: '' }
+/** Repères conseillés. Les grammes correspondent aux calories, et les fibres sont un objectif à part. */
+export const CONSEILS = { ski: { kcal: 2600, prot: 150, fib: 30, glu: 320, lip: 80 }, retour: { kcal: 2350, prot: 150, fib: 30, glu: 270, lip: 75 } }
+export const VIDE = { v: 2, jours: {}, cible: { ...CONSEILS.ski, eau: 200, eauSport: 350, gourde: 50 }, seances: [], fait: {}, kg: {}, notes: {}, savoir: '', eau: {}, sport: {}, pris: {}, reperes: {}, frigo: '' }
 export const CLES = ['kcal', 'prot', 'fib', 'glu', 'lip']
 /** Ajoute ce qui manque aux données enregistrées avant l'arrivée d'une nouveauté. */
-export const complete = (e) => ({ ...VIDE, ...e, cible: { ...VIDE.cible, ...e?.cible } })
+export const complete = (e) => ({ ...VIDE, ...e, v: VIDE.v, cible: { ...VIDE.cible, ...e?.cible, ...(e?.v === 1 && anciennes(e.cible)) } })
+// Version 1 : les cibles de départ jamais modifiées passent aux nouvelles, une seule fois. Une cible réglée à la main reste.
+const anciennes = (c) => c?.kcal === 2600 && c.glu === 300 && c.lip === 85 ? { glu: 320, lip: 80, ...(c.prot === 125 && { prot: 150 }) } : {}
 
 /** Vrai si la personne l'a coché, ou si une séance de ce jour a été commencée. Son choix passe avant. */
 export const aBouge = (e, jour) => e.sport[jour] ?? e.seances.some((s) => s.date === jour && s.ex.some((x) => Object.keys(e.fait).some((k) => k.startsWith(x.id + '.'))))

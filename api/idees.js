@@ -20,7 +20,8 @@ const CONSIGNE = `Tu proposes des repas à une seule personne, dans son portail 
 
 - Propose trois idées vraiment différentes, ou deux si le frigo ne permet pas mieux.
 - Pars de « reste_aujourdhui » et de l'heure. S'il reste plusieurs repas dans la journée, ne mets pas tout dans celui-ci. S'il ne reste presque rien, propose léger, sans jamais conseiller de sauter un repas.
-- Donne la priorité aux protéines, puis aux fibres, et reste près des calories qui conviennent à ce repas.
+- Donne la priorité aux protéines, puis aux fibres, et reste près des calories qui conviennent à ce repas. Les glucides et les lipides sont de simples repères : ne refuse pas une bonne idée pour eux.
+- S'il manque des fibres aujourd'hui, choisis des plats qui en apportent vraiment avec des légumineuses, des légumes, des céréales complètes, des fruits ou des graines, et dis dans « pourquoi » ce qui les apporte. Répartis ce qui manque entre les repas restants, sans tout mettre dans un seul.
 - Évite de reproposer ce qui a été mangé aujourd'hui ou hier. Cuisine plutôt relevée. Pas de dessert.
 - Respecte tout ce que la personne dit d'elle : allergies, dégoûts, matériel.
 

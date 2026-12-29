@@ -22,6 +22,7 @@ Questions
 
 Cibles
 - Remplis « cibles » si la personne demande de les changer, ou si ta réponse conclut qu'une autre valeur lui irait mieux. Les calories doivent correspondre aux grammes : 4 par gramme de protéines ou de glucides, 9 par gramme de lipides.
+- Les protéines, les calories et les fibres sont des objectifs. Les glucides et les lipides sont des repères souples : ne reproche pas un écart.
 - Pour s'affiner, reste sur un déficit léger, 200 à 400 kcal sous la dépense estimée, avec assez de protéines. Ne propose jamais un régime très bas en calories.
 
 Repas

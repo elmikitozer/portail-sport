@@ -17,6 +17,7 @@ export type Op =
   | { t: 'pris'; jour: string; k: Complement; v: boolean } | { t: 'reperes'; v: Record<string, Repere> }
   | { t: 'cible'; v: Partial<Cible> } | ({ t: 'programme' } & Programme)
 export const VIDE: Etat
+export const CONSEILS: Record<'ski' | 'retour', Macros>
 export const CLES: readonly ['kcal', 'prot', 'fib', 'glu', 'lip']
 export function aBouge(e: Etat, jour: string): boolean
 export function cibleEau(e: Etat, jour: string): number
