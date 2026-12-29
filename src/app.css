@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "./polices.css";
+
+@theme {
+  --color-papier: #f5efe2;
+  --color-mine: #3d3833;
+  --color-brique: #b63f26;
+  --color-trait: #cbbfa9;
+  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-main: "Hello Ketta", "Bradley Hand", cursive;
+}
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-papier); color: var(--color-mine); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: #f3d3c9; }
+  :focus-visible { outline: 2px solid var(--color-brique); outline-offset: 3px; }
+  input, textarea { font-size: 16px; caret-color: var(--color-brique); border-radius: 0; }
+  button { cursor: pointer; touch-action: manipulation; }
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+@utility main { font-family: var(--font-main); font-weight: 400; -webkit-text-stroke: .022em currentColor; word-spacing: .12em; }
+@utility lien { min-height: 44px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-align: left; }
+@utility champ { width: 100%; background: transparent; border-bottom: 1.5px solid var(--color-mine); min-height: 44px; outline-offset: 2px; }

@@ -1,0 +1,12 @@
+node_modules
+dist
+.env*
+.vercel
+# Polices : voir README
+police/
+polices-originales/
+*.woff
+*.woff2
+*.otf
+*.ttf
+src/polices.css
