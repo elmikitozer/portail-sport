@@ -6,7 +6,7 @@ import { date, decale, fais, fmt, heure, iso, main, maj, neuf, nombre as nb } fr
 import { Idees } from '@/Idees'
 import { Champs, Journal, Nombre, saisi } from '@/Journal'
 import { Macros } from '@/Macros'
-import { CLES, type Cible, type Etat, type Macros as M, type Repas as R } from '../partage/ops.js'
+import { CLES, CONSEILS, type Cible, type Etat, type Macros as M, type Repas as R } from '../partage/ops.js'
 
 const total = (l: R[] = []) => l.reduce((a, r) => { for (const k of CLES) a[k] += r[k]; return a }, { kcal: 0, prot: 0, fib: 0, glu: 0, lip: 0 } as M)
 
@@ -22,7 +22,7 @@ export function Repas({ etat }: { etat: Etat }) {
     <Journal key={jour} l={l} jour={jour} />
     <Habitudes etat={etat} deja={l} ajoute={ajoute} />
     <Eau key={'eau' + jour} etat={etat} jour={jour} />
-    {jour === auj && <Idees etat={etat} reste={{ kcal: Math.round(etat.cible.kcal - t.kcal), prot: Math.round(etat.cible.prot - t.prot) }} ajoute={ajoute} />}
+    {jour === auj && <Idees etat={etat} reste={{ kcal: Math.round(etat.cible.kcal - t.kcal), prot: Math.round(etat.cible.prot - t.prot), fib: Math.round(etat.cible.fib - t.fib) }} ajoute={ajoute} />}
     <Semaine etat={etat} jour={jour} va={va} />
     <AlaMain ajoute={ajoute} />
     <Reglages etat={etat} />
@@ -58,7 +58,9 @@ function Reglages({ etat }: { etat: Etat }) {
   const [ok, setOk] = useState(false)
   const envoie = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget), v: Partial<Cible> = {}; for (const k of [...CLES, 'eau', 'eauSport', 'gourde'] as const) if (nb(f, k)) v[k] = nb(f, k); fais({ t: 'cible', v }, { t: 'savoir', v: String(f.get('savoir')).trim() }); setOk(true) }
   return <details className="border-y border-trait"><summary className="flex min-h-13 cursor-pointer items-center text-[17px] font-semibold">Mes cibles, et ce que l’assistant doit savoir</summary>
-    <form onSubmit={envoie} onChange={() => setOk(false)} className="pb-5"><div className="grid grid-cols-2 gap-x-5 gap-y-3">{CLES.map((k) => <Nombre key={k + etat.cible[k]} k={k} v={etat.cible[k]} />)}{([['eau', 'Eau par jour (cl)'], ['eauSport', 'Eau, jour de sport (cl)'], ['gourde', 'Ma gourde (cl)']] as const).map(([k, n]) => <label key={k + etat.cible[k]} className="text-[15px]">{n}<input name={k} inputMode="decimal" autoComplete="off" maxLength={4} defaultValue={etat.cible[k]} className="champ main text-[26px]!" /></label>)}</div>
+    <form onSubmit={envoie} onChange={() => setOk(false)} className="pb-5"><p className="text-[16px] leading-snug">Vise les protéines, les calories et les fibres. Les glucides et les lipides sont des repères, pas besoin de tomber juste.</p>
+      <div className="mb-2 flex flex-wrap gap-x-5">{([['ski', 'Jusqu’au retour du ski'], ['retour', 'Après le ski']] as const).map(([k, n]) => <button key={k} type="button" className="lien" onClick={() => { fais({ t: 'cible', v: CONSEILS[k] }); setOk(false) }}>{n} : {fmt(CONSEILS[k].kcal)} kcal</button>)}</div>
+      <div className="grid grid-cols-2 gap-x-5 gap-y-3">{CLES.map((k) => <Nombre key={k + etat.cible[k]} k={k} v={etat.cible[k]} />)}{([['eau', 'Eau par jour (cl)'], ['eauSport', 'Eau, jour de sport (cl)'], ['gourde', 'Ma gourde (cl)']] as const).map(([k, n]) => <label key={k + etat.cible[k]} className="text-[15px]">{n}<input name={k} inputMode="decimal" autoComplete="off" maxLength={4} defaultValue={etat.cible[k]} className="champ main text-[26px]!" /></label>)}</div>
       <label className="mt-4 block text-[15px]">À savoir : objectif, matériel, gênes, ce que tu n’aimes pas…<textarea name="savoir" rows={4} maxLength={3000} defaultValue={etat.savoir} key={etat.savoir} className="mt-1 w-full rounded-[6px] border-[1.5px] border-mine bg-transparent p-3 leading-6" /></label>
       <button className="mt-3 h-12 rounded-[6px] bg-mine px-5 font-medium text-papier">{ok ? 'Enregistré' : 'Enregistrer'}</button></form></details>
 }
