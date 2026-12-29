@@ -3,11 +3,15 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Assistant } from '@/Assistant'
 import { Case, Dessin } from '@/crayon'
 import { Fiche } from '@/Fiche'
-import { date, fais, iso, main } from '@/etat'
+import { date, fais, iso, lie, main, maj } from '@/etat'
 import { arrete, etiquettes, lance, mmss, passe, pause, plus, reveille, touche, useMinuteur } from '@/minuteur'
+import { Debrief } from '@/Debrief'
 import { lisBilan } from '@/bilan'
 import type { Etat, Seance as S } from '../partage/ops.js'
 
+const fmtKg = (n: number) => n.toLocaleString('fr-FR')
+/** Change le repos d'un exercice enchaîné, dans cette séance seulement. */
+const repos = (s: S, id: string, rest: number) => fais({ t: 'programme', seances: [{ ...s, ex: s.ex.map((e) => e.id === id ? { ...e, rest } : e) }], supprimer: [] })
 const onglet = (s: S) => s.date ? date(s.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }).replace('.', '') : s.h.split(',')[0]
 function parDefaut(l: S[]) { const a = iso(), i = l.findIndex((s) => s.date >= a); return l[i < 0 ? l.length - 1 : i]?.id }
 
@@ -21,15 +25,19 @@ export function Seance({ etat }: { etat: Etat }) {
     <div className="-mx-5 flex overflow-x-auto px-3 [scrollbar-width:none]">{L.map((x) => <button key={x.id} ref={x.id === s.id ? actif : undefined} aria-pressed={x.id === s.id} onClick={() => setChoix(x.id)} className={`h-11 shrink-0 px-2.5 text-[17px] whitespace-nowrap ${x.id === s.id ? 'font-semibold underline decoration-brique decoration-2 underline-offset-[7px]' : ''}`}>{onglet(x)}</button>)}</div>
     <h1 className="main mt-2 text-[44px] leading-[1.25]">{main(s.h)}</h1><p className="mt-2 text-[17px] leading-snug">{s.s}</p>
     <button className="lien" onClick={() => aide.current?.scrollIntoView({ behavior: 'smooth' })}>Changer cette séance avec l’assistant</button>
-    {s.ex.map((e, x) => { const E = etiquettes(e), f = (i: number) => !!etat.fait[`${e.id}.${i}`], tout = E.every((_, i) => f(i)), avant = e.kg ? derniere(e.n) : undefined; return <section key={e.id} className="border-t border-trait py-5">
+    {s.ex.map((e, x) => { const E = etiquettes(e), f = (i: number) => !!etat.fait[`${e.id}.${i}`], tout = E.every((_, i) => f(i)), r = etat.reperes[e.n], vise = r && (!s.date || s.date > r.jour) ? r : undefined, avant = e.kg ? (vise?.kg ? String(vise.kg).replace('.', ',') : derniere(e.n)) : undefined; return <section key={e.id} className="border-t border-trait py-5">
       <div className="flex gap-4"><Dessin nom={e.dessin} plein={tout} w={96} /><div className="min-w-0 flex-1"><h2 className="text-[19px] leading-tight font-semibold">{e.n}</h2><p className="main mt-0.5 text-[29px] leading-[1.25] text-brique">{main(e.d)}</p><p className="mt-1.5 text-[16px] leading-snug">{e.c}</p>{e.p && <p className="mt-1.5 text-[16px] leading-snug"><b className="font-semibold">Option douce :</b> {e.p}</p>}</div></div>
+      {vise && <p className="mt-2 text-[16px] leading-snug"><b className="font-semibold text-brique">{vise.kg ? `Vise ${fmtKg(vise.kg)} kg.` : lie(`${maj(vise.mot)}.`)}</b> {lie(vise.raison)}</p>}
+      {e.circuit && <p className="mt-2 text-[16px] leading-snug">{e.circuit.map((c, i) => `${i ? c.l[0].toLowerCase() + c.l.slice(1) : c.l} ${c.s} s`).join(', puis ')}. Le minuteur enchaîne les tours{e.rest ? ` avec ${e.rest} s de repos` : ' sans repos'}.</p>}
+      {e.circuit && (e.sets ?? 1) > 1 && <button className="lien mr-5" onClick={() => repos(s, e.id, e.rest ? 0 : 45)}>{e.rest ? 'Enlever le repos' : 'Remettre 45 s de repos'}</button>}
       <Fiche key={e.n} n={e.n} dessin={e.dessin} />
       <div className="mt-3 flex flex-wrap gap-2">{E.map((l, i) => <Case key={l} large={340 / E.length} on={f(i)} label={`${e.n}, ${l.length < 4 ? 'série ' : ''}${l}`} onClick={() => touche(e, i, f(i), s.ex[x + 1]?.n)}>{E.length < 2 && f(i) ? 'Fait' : l}</Case>)}</div>
-      {(!!e.kg || (e.rest ?? 0) >= 15) && <div className="mt-2 flex min-h-12 items-center justify-between gap-4 text-[16px]">
+      {(!!e.kg || (!e.circuit && (e.rest ?? 0) >= 15)) && <div className="mt-2 flex min-h-12 items-center justify-between gap-4 text-[16px]">
         {e.kg ? <label className="flex items-baseline gap-2"><input inputMode="decimal" autoComplete="off" maxLength={6} aria-label={`Charge en kg, ${e.n}`} placeholder={avant ?? '?'} value={etat.kg[e.id] ?? ''} onChange={(v) => fais({ t: 'kg', k: e.id, v: v.target.value })} className="main h-12 w-18 border-b-[1.5px] border-mine bg-transparent text-center text-[30px]! placeholder:text-mine/45" />{e.kg > 1 ? 'kg par haltère' : 'kg au total'}</label> : <span />}
-        {(e.rest ?? 0) >= 15 && <button className="lien" onClick={() => { reveille(); lance([{ l: `Repos, ${e.n}`, s: e.rest! }]) }}>Repos {mmss(e.rest!)}</button>}</div>}
+        {!e.circuit && (e.rest ?? 0) >= 15 && <button className="lien" onClick={() => { reveille(); lance([{ l: `Repos, ${e.n}`, s: e.rest! }]) }}>Repos {mmss(e.rest!)}</button>}</div>}
     </section> })}
     <label className="block border-t border-trait pt-5 text-[19px] font-semibold">Comment c’était ?<textarea key={s.id} rows={2} maxLength={2000} value={etat.notes[s.id] ?? ''} onChange={(v) => fais({ t: 'note', k: s.id, v: v.target.value })} placeholder="Facile, trop lourd, une gêne..." className="main field-sizing-content mt-1 min-h-20 w-full rounded-[6px] border-[1.5px] border-mine bg-transparent p-3 text-[24px]! leading-tight placeholder:text-mine/60" /></label>
+    <Debrief key={'d' + s.id} s={s} etat={etat} />
     {parle}<Bilan etat={etat} ouvre={setChoix} />
   </>
 }

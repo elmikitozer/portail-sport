@@ -1,4 +1,4 @@
-// Ce que les deux appels à Claude ont en commun : contrôle de la demande, données envoyées, erreurs en clair.
+// Ce que les appels à Claude ont en commun : contrôle de la demande, données envoyées, erreurs en clair.
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
@@ -30,7 +30,7 @@ function resume(e, jour) {
   const { eau, eauSport, gourde, ...cible } = e.cible, mange = e.jours[jour] ?? []
   return JSON.stringify({
     aujourdhui: jour, cibles_par_jour: cible, reste_aujourdhui: Object.fromEntries(CLES.map((k) => [k, Math.round(cible[k] - mange.reduce((a, r) => a + r[k], 0))])),
-    eau_bue_aujourdhui_cl: Object.values(e.eau[jour] ?? {}).reduce((a, v) => a + v, 0), cible_eau_cl: cibleEau(e, jour), repas_recents: jours, seances, a_savoir_sur_la_personne: e.savoir || undefined,
+    eau_bue_aujourdhui_cl: Object.values(e.eau[jour] ?? {}).reduce((a, v) => a + v, 0), cible_eau_cl: cibleEau(e, jour), repas_recents: jours, complements_pris_aujourdhui: Object.keys(e.pris[jour] ?? {}), seances, charges_conseillees: e.reperes, a_savoir_sur_la_personne: e.savoir || undefined,
   })
 }
 

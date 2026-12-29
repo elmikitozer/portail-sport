@@ -45,6 +45,7 @@ export const pause = () => { if (t) { reveille(); if (t.pause == null) t.pause =
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 export const etiquettes = (e: Exo): string[] => e.loop || !e.sets ? [e.loop || e.work ? 'Lancer' : 'C’est fait']
+  : e.circuit ? Array.from({ length: e.sets }, (_, i) => `Tour ${i + 1}`)
   : [...(e.warm ? ['Léger'] : []), ...Array.from({ length: e.sets }, (_, i) => e.side ? [`${i + 1} G`, `${i + 1} D`] : [`${i + 1}`]).flat()]
 
 /** Un appui sur une série : la cocher et lancer son repos, ou lancer l'effort chronométré. */
@@ -54,7 +55,15 @@ export function touche(e: Exo, i: number, fait: boolean, apres?: string) {
   if (fait) { fais({ t: 'fait', k, v: false }); return }
   const n = L[i + 1] ? `série ${L[i + 1]}` : apres
   const repos: Phase[] = e.rest && n ? [{ l: `Repos, puis ${n}`, s: L[i] === 'Léger' ? 45 : !L[i + 1] ? Math.max(30, e.rest) : e.rest }] : []
-  if (e.loop) {
+  if (e.circuit) {
+    // Un appui enchaîne ce tour et les suivants, avec le repos entre les tours s'il y en a un.
+    const ph: Phase[] = [{ l: 'Prépare-toi', s: 5 }]
+    for (let j = i; j < L.length; j++) {
+      e.circuit.forEach((c, n) => ph.push({ l: `${c.l}, tour ${j + 1} sur ${L.length}`, s: c.s, w: 1, ...(n === e.circuit!.length - 1 ? { k: `${e.id}.${j}` } : {}) }))
+      if (e.rest && L[j + 1]) ph.push({ l: `Repos, puis tour ${j + 2}`, s: e.rest })
+    }
+    lance(ph)
+  } else if (e.loop) {
     const [w, o, x] = e.loop, ph: Phase[] = [{ l: 'Prépare-toi', s: 5 }]
     for (let j = 1; j <= x; j++) ph.push({ l: `Effort ${j} sur ${x}`, s: w, w: 1 }, { l: `Facile ${j} sur ${x}`, s: o, ...(j === x ? { k } : {}) })
     lance(ph)

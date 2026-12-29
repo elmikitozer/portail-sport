@@ -48,6 +48,8 @@ export function synchro(garde = false): Promise<void> {
     dis()
   })().finally(() => { occupe = null; if (b.file.length && !souci) minuterie = window.setTimeout(synchro, 300) })
 }
+/** Attend que tout soit parti, avant une demande qui lit les données sur le serveur. */
+export async function envoieTout() { await synchro(); if (b.file.length && !souci) await synchro() }
 export function fais(...ops: Op[]) { b = { ...b, file: [...b.file, ...ops] }; dis(); clearTimeout(minuterie); minuterie = window.setTimeout(synchro, 700) }
 addEventListener('online', () => synchro())
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (b.file.length) synchro(true) } else { dis(); synchro() } })

@@ -2,7 +2,7 @@
 
 Un carnet personnel, au crayon : repas et macros, eau, séances de sport avec minuteurs et vidéos, et un assistant Claude qui propose sans jamais rien appliquer sans un appui.
 
-React 19, Vite, Tailwind 4, Motion et Rough.js pour l'interface. Trois fonctions Vercel, et un fichier JSON privé dans Vercel Blob pour les données.
+React 19, Vite, Tailwind 4, Motion et Rough.js pour l'interface. Quatre fonctions Vercel, et un fichier JSON privé dans Vercel Blob pour les données.
 
 ## Lancer
 
@@ -33,6 +33,6 @@ Si l'une manque, la construction réussit quand même avec une police de secours
 ## Organisation
 
 - `src/` : l'interface. `Repas.tsx`, `Seance.tsx` et `Questions.tsx` sont les trois pages.
-- `api/` : les fonctions (`etat` pour les données, `assistant` et `idees` pour Claude).
+- `api/` : les fonctions (`etat` pour les données, `assistant`, `idees` et `bilan` pour Claude).
 - `serveur/` : mot de passe, stockage, appels à Claude, programme de départ.
 - `partage/ops.js` : les opérations sur les données, les mêmes dans le navigateur et sur le serveur. Elles peuvent être rejouées sans risque, ce qui permet de noter hors ligne.

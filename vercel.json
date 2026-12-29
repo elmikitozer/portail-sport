@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "regions": ["cdg1"],
-  "functions": { "api/assistant.js": { "maxDuration": 120 }, "api/idees.js": { "maxDuration": 120 }, "api/etat.js": { "maxDuration": 30 } },
+  "functions": { "api/assistant.js": { "maxDuration": 120 }, "api/idees.js": { "maxDuration": 120 }, "api/bilan.js": { "maxDuration": 120 }, "api/etat.js": { "maxDuration": 30 } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow" },

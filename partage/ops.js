@@ -1,6 +1,6 @@
 // Une seule façon de modifier les données, utilisée par le navigateur (tout de suite) et par le serveur (pour de bon).
 // Chaque opération peut être rejouée sans effet de bord : le téléphone garde en file celles qui ne sont pas parties.
-export const VIDE = { v: 1, jours: {}, cible: { kcal: 2600, prot: 125, fib: 30, glu: 300, lip: 85, eau: 200, eauSport: 350, gourde: 50 }, seances: [], fait: {}, kg: {}, notes: {}, savoir: '', eau: {}, sport: {}, frigo: '' }
+export const VIDE = { v: 1, jours: {}, cible: { kcal: 2600, prot: 125, fib: 30, glu: 300, lip: 85, eau: 200, eauSport: 350, gourde: 50 }, seances: [], fait: {}, kg: {}, notes: {}, savoir: '', eau: {}, sport: {}, pris: {}, reperes: {}, frigo: '' }
 export const CLES = ['kcal', 'prot', 'fib', 'glu', 'lip']
 /** Ajoute ce qui manque aux données enregistrées avant l'arrivée d'une nouveauté. */
 export const complete = (e) => ({ ...VIDE, ...e, cible: { ...VIDE.cible, ...e?.cible } })
@@ -20,6 +20,8 @@ export function applique(e, op) {
     case 'eau+': return { ...e, eau: { ...e.eau, [op.jour]: { ...e.eau[op.jour], [op.id]: op.cl } } }
     case 'eau-': return { ...e, eau: { ...e.eau, [op.jour]: sans(e.eau[op.jour] ?? {}, op.id) } }
     case 'sport': return { ...e, sport: { ...e.sport, [op.jour]: op.v } }
+    case 'pris': return { ...e, pris: { ...e.pris, [op.jour]: op.v ? { ...e.pris[op.jour], [op.k]: 1 } : sans(e.pris[op.jour] ?? {}, op.k) } }
+    case 'reperes': return { ...e, reperes: { ...e.reperes, ...op.v } }
     case 'frigo': return { ...e, frigo: op.v }
     case 'savoir': return { ...e, savoir: op.v }
     case 'cible': return { ...e, cible: { ...e.cible, ...op.v } }
