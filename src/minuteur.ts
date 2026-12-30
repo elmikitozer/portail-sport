@@ -12,12 +12,17 @@ try { t = JSON.parse(localStorage.getItem(CLE) ?? 'null') } catch { /* rien */ }
 const abonnes = new Set<() => void>()
 const garde = () => { try { if (t) localStorage.setItem(CLE, JSON.stringify(t)); else localStorage.removeItem(CLE) } catch { /* rien */ } }
 
+// Son coupé, on n'ouvre aucun canal audio : sur iPhone, l'ouvrir suffit à interrompre une vidéo, même sans bip.
+const CLE_MUET = 'portail-sport-muet'
+let muet = false
+try { muet = localStorage.getItem(CLE_MUET) === '1' } catch { /* rien */ }
+
 function bip(f: number, d: number) {
   if (!ac) return
   try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.35, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d) } catch { /* muet */ }
 }
 export function reveille() {
-  try { ac ??= new AudioContext(); void ac.resume() } catch { /* pas de son */ }
+  if (!muet) try { ac ??= new AudioContext(); void ac.resume() } catch { /* pas de son */ }
   if (!veille || veille.released) navigator.wakeLock?.request('screen').then((w) => { veille = w }).catch(() => {})
 }
 function suivante(a: number) {
@@ -37,6 +42,13 @@ function bat() {
 }
 setInterval(bat, 200); bat()
 export const useMinuteur = () => useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f) }, () => aff)
+export const useMuet = () => useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f) }, () => muet)
+export function basculeSon() {
+  muet = !muet
+  try { if (muet) localStorage.setItem(CLE_MUET, '1'); else localStorage.removeItem(CLE_MUET) } catch { /* rien */ }
+  if (muet) { void ac?.close().catch(() => {}); ac = undefined } else { reveille(); bip(780, .12) }
+  abonnes.forEach((f) => f())
+}
 export const lance = (ph: Phase[]) => { t = { ph, i: 0, fin: Date.now() + ph[0].s * 1000, pause: null }; garde(); bat() }
 export const arrete = () => { t = null; garde(); bat() }
 export const passe = () => { if (t) { suivante(Date.now()); bat() } }

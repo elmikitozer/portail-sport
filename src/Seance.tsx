@@ -4,7 +4,8 @@ import { Assistant } from '@/Assistant'
 import { Case, Dessin } from '@/crayon'
 import { Fiche } from '@/Fiche'
 import { date, fais, iso, lie, main, maj } from '@/etat'
-import { arrete, etiquettes, lance, mmss, passe, pause, plus, reveille, touche, useMinuteur } from '@/minuteur'
+import { Volume2, VolumeX } from 'lucide-react'
+import { arrete, basculeSon, etiquettes, lance, mmss, passe, pause, plus, reveille, touche, useMinuteur, useMuet } from '@/minuteur'
 import { Debrief } from '@/Debrief'
 import { lisBilan } from '@/bilan'
 import type { Etat, Seance as S } from '../partage/ops.js'
@@ -16,7 +17,7 @@ const onglet = (s: S) => s.date ? date(s.date).toLocaleDateString('fr-FR', { wee
 function parDefaut(l: S[]) { const a = iso(), i = l.findIndex((s) => s.date >= a); return l[i < 0 ? l.length - 1 : i]?.id }
 
 export function Seance({ etat }: { etat: Etat }) {
-  const L = etat.seances, [choix, setChoix] = useState<string | undefined>(() => parDefaut(L)), s = L.find((x) => x.id === choix) ?? L.find((x) => x.id === parDefaut(L)), actif = useRef<HTMLButtonElement>(null), aide = useRef<HTMLDivElement>(null)
+  const muet = useMuet(), L = etat.seances, [choix, setChoix] = useState<string | undefined>(() => parDefaut(L)), s = L.find((x) => x.id === choix) ?? L.find((x) => x.id === parDefaut(L)), actif = useRef<HTMLButtonElement>(null), aide = useRef<HTMLDivElement>(null)
   useEffect(() => { actif.current?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [s?.id])
   const parle = <div ref={aide} className="mt-9 scroll-mt-4"><h2 className="main text-[30px] leading-[1.25]">Changer le programme</h2><Assistant page="seance" jour={iso()} invite="Remplace, allège, ajoute…" idees={s ? ['Raccourcis cette séance à 40 min', 'Prépare ma semaine prochaine'] : ['Prépare ma prochaine séance']} /></div>
   if (!s) return <><h1 className="main text-[48px] leading-[1.25]">Pas de séance prévue</h1>{parle}</>
@@ -25,6 +26,7 @@ export function Seance({ etat }: { etat: Etat }) {
     <div className="-mx-5 flex overflow-x-auto px-3 [scrollbar-width:none]">{L.map((x) => <button key={x.id} ref={x.id === s.id ? actif : undefined} aria-pressed={x.id === s.id} onClick={() => setChoix(x.id)} className={`h-11 shrink-0 px-2.5 text-[17px] whitespace-nowrap ${x.id === s.id ? 'font-semibold underline decoration-brique decoration-2 underline-offset-[7px]' : ''}`}>{onglet(x)}</button>)}</div>
     <h1 className="main mt-2 text-[44px] leading-[1.25]">{main(s.h)}</h1><p className="mt-2 text-[17px] leading-snug">{s.s}</p>
     <button className="lien" onClick={() => aide.current?.scrollIntoView({ behavior: 'smooth' })}>Changer cette séance avec l’assistant</button>
+    <button className="lien block" onClick={basculeSon}>{muet ? 'Remettre le son du chrono' : 'Couper le son du chrono'}</button>
     {s.ex.map((e, x) => { const E = etiquettes(e), f = (i: number) => !!etat.fait[`${e.id}.${i}`], tout = E.every((_, i) => f(i)), r = etat.reperes[e.n], vise = r && (!s.date || s.date > r.jour) ? r : undefined, avant = e.kg ? (vise?.kg ? String(vise.kg).replace('.', ',') : derniere(e.n)) : undefined; return <section key={e.id} className="border-t border-trait py-5">
       <div className="flex gap-4"><Dessin nom={e.dessin} plein={tout} w={96} /><div className="min-w-0 flex-1"><h2 className="text-[19px] leading-tight font-semibold">{e.n}</h2><p className="main mt-0.5 text-[29px] leading-[1.25] text-brique">{main(e.d)}</p><p className="mt-1.5 text-[16px] leading-snug">{e.c}</p>{e.p && <p className="mt-1.5 text-[16px] leading-snug"><b className="font-semibold">Option douce :</b> {e.p}</p>}</div></div>
       {vise && <p className="mt-2 text-[16px] leading-snug"><b className="font-semibold text-brique">{vise.kg ? `Vise ${fmtKg(vise.kg)} kg.` : lie(`${maj(vise.mot)}.`)}</b> {lie(vise.raison)}</p>}
@@ -49,8 +51,8 @@ function Bilan({ etat, ouvre }: { etat: Etat; ouvre: (id: string) => void }) {
 }
 
 export function BarreMinuteur() {
-  const m = useMinuteur()
+  const m = useMinuteur(), muet = useMuet(), Son = muet ? VolumeX : Volume2
   return <AnimatePresence>{m && <motion.div role="timer" initial={{ y: 130 }} animate={{ y: 0 }} exit={{ y: 140 }} transition={{ type: 'spring', duration: .35, bounce: .1 }} className={`fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom,0px))] z-20 text-papier ${m.w ? 'bg-brique' : 'bg-mine'}`}>
-    <div className="mx-auto flex max-w-[560px] items-center gap-3 px-5 py-2.5"><button onClick={pause} aria-label={m.pause ? 'Reprendre' : 'Pause'} className="main min-w-[2.2em] text-left text-[44px] leading-[1.2] whitespace-nowrap" style={{ opacity: m.pause ? .6 : 1 }}>{mmss(m.s)}</button><div className="min-w-0 flex-1"><p className="truncate text-[16px]">{m.l}</p><div className="-mb-1 flex gap-4 text-[16px]">{([[m.pause ? 'Reprendre' : 'Pause', pause], ['+15 s', plus], ['Passer', passe], ['Arrêter', arrete]] as const).map(([n, f]) => <button key={n} onClick={f} className="h-11 whitespace-nowrap underline underline-offset-4">{n}</button>)}</div></div></div>
+    <div className="mx-auto flex max-w-[560px] items-center gap-3 px-5 py-2.5"><button onClick={pause} aria-label={m.pause ? 'Reprendre' : 'Pause'} className="main min-w-[2.2em] text-left text-[44px] leading-[1.2] whitespace-nowrap" style={{ opacity: m.pause ? .6 : 1 }}>{mmss(m.s)}</button><div className="min-w-0 flex-1"><div className="-mt-2 -mb-2 flex items-center gap-2"><p className="min-w-0 flex-1 truncate text-[16px]">{m.l}</p><button onClick={basculeSon} aria-label={muet ? 'Remettre le son' : 'Couper le son'} className="-mr-2.5 grid size-11 shrink-0 place-items-center"><Son size={24} strokeWidth={1.8} aria-hidden /></button></div><div className="-mb-1 flex gap-4 text-[16px]">{([[m.pause ? 'Reprendre' : 'Pause', pause], ['+15 s', plus], ['Passer', passe], ['Arrêter', arrete]] as const).map(([n, f]) => <button key={n} onClick={f} className="h-11 whitespace-nowrap underline underline-offset-4">{n}</button>)}</div></div></div>
   </motion.div>}</AnimatePresence>
 }
